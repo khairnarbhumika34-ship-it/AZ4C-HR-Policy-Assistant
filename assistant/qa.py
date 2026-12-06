@@ -1,6 +1,6 @@
 """Grounded, section-aware retrieval for the AZ4C HR handbook."""
 from __future__ import annotations
-
+import math
 import os
 import re
 from dataclasses import dataclass
@@ -31,24 +31,34 @@ STOP = {
     "a", "an", "the", "is", "are", "do", "does", "did", "i", "we", "my", "me", "our",
     "you", "your", "to", "for", "of", "in", "on", "at", "and", "or", "with", "from",
     "how", "what", "when", "where", "can", "could", "would", "should", "will", "get", "have",
-    "has", "this", "that", "it", "be", "per", " much", "many", "please", "tell", "explain",
+    "has", "this", "that", "it", "be", "per", "much", "many", "please", "tell", "explain","long", "limit",
 }
 SYNONYMS = {
-    "leave": "leaves", "holiday": "holidays", "vacation": "leave", "wfh": "home", "remote": "home",
+    "leave": "leaves", "holiday": "holidays", "vacation": "leaves", "wfh": "home", "remote": "home",
     "workplace": "office", "memory": "ram", "insured": "insurance", "coverage": "cover",
     "parents": "parent", "mum": "parent", "mom": "parent", "dad": "parent", "father": "parent",
     "mother": "parent", "managerial": "manager", "resignation": "resign", "quit": "resign",
     "hotel": "hotel", "lodging": "hotel", "accommodation": "hotel", "nightly": "night",
-    "probationary": "probation", "salary": "pay", "wages": "pay", "annual": "year",
+    "probationary": "probation", "salary": "pay", "wage": "pay", "annual": "year",
 }
+
+def _stem(word: str) -> str:
+    if len(word) > 5 and word.endswith("ly"):
+        word = word[:-2]
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        word = word[:-1]
+    return word
 
 
 def _tokens(text: str) -> list[str]:
     words = re.findall(r"g[1-4]|[a-z]+|\d+(?:\.\d+)?", text.lower())
     result = []
     for word in words:
-        word = SYNONYMS.get(word, word)
-        if word not in STOP and len(word) > 1:
+        if word in STOP:
+            continue
+        stem = _stem(word)
+        word = SYNONYMS.get(stem, stem)
+        if len(word) > 1:
             result.append(word)
     return result
 
@@ -160,6 +170,20 @@ def answer(question: str) -> dict:
     if best_score < max(2.2, meaningful * 0.55) or (len(matched_terms) < 2 and not title_match) or (second_score and best_score - second_score < 0.35 and not title_match):
         return {"answer": "The handbook does not cover this. Please ask HR.", "section": None}
 
+       # Rare query words must be covered by the chosen section, else abstain.
+    section_terms = [set(_tokens(s.title + " " + s.text)) for s in sections]
+
+    def idf(term: str) -> float:
+        df = sum(1 for terms in section_terms if term in terms)
+        return math.log((len(sections) + 1) / (df + 0.5))
+
+    q = set(query)
+    best_terms = set(_tokens(best.title + " " + best.text))
+    total = sum(idf(t) for t in q)
+    covered = sum(idf(t) for t in q if t in best_terms)
+    if total and covered / total < 0.4:
+        return {"answer": "The handbook does not cover this. Please ask HR.", "section": None}
+    
     excerpt = _best_excerpt(question, best)
     if not excerpt:
         return {"answer": "The handbook does not cover this. Please ask HR.", "section": None}
