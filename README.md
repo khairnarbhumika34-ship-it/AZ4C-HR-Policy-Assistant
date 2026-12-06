@@ -162,8 +162,42 @@ labelled question set, recording measured results before choosing a more complex
 
 ### AI-use note
 
-I used ChatGPT to help understand the assignment, discuss retrieval and safety design choices, draft and review
-parts of the Python implementation and documentation, and suggest additional tests. I ran the test suite locally
-and reviewed the code, but I am responsible for understanding and explaining the submitted implementation.
-No API key is included in this repository. Any AI-generated suggestions were checked against the starter-pack
-requirements and the generated handbook before use.
+
+
+## How I tested
+
+- Ran the 8 sample questions from `sample_qa.json` against handbooks generated for three different emails (my own and two others). All 8 passed each time, so the code is not tuned to one handbook.
+- Wrote 20 of my own questions in `tests/test_own.py` (16 handbook facts, 4 questions that must get "Please ask HR", including one prompt-injection attempt). They check both the section and a key fact in the answer.
+- Note: the numbers in `test_own.py` belong to the handbook generated for `khairnarbhumika34@gmail.com`. With another email's handbook, those tests will fail because the numbers differ. The sample tests work for any email.
+- Also tried six reworded questions by hand (for example "Can I work remotely on Fridays?" and "What is the cab allowance?"). This exposed weaknesses that I then fixed (see below).
+
+## What I changed after testing
+
+- "What is the cab allowance?" and "Does the company pay for my gym?" first returned confident but wrong answers, because common words like "allowance" matched. I added a rare-word check (IDF): if the chosen section does not cover enough of the question's rare words, the assistant answers "Please ask HR" instead of guessing.
+- Added light stemming so "remotely" and "Fridays" match the handbook's words.
+- Fixed a stop-word typo and a synonym mapping.
+- Chose the abstention threshold (0.4) by trying 0.5, 0.3 and 0.4. At 0.5 a sample question ("How long is probation?") wrongly got "Please ask HR". At 0.3 the cab and gym questions got wrong answers. 0.4 passed all tests and handled both.
+
+## Known limitations
+
+- "How many paid holidays per year?" returns section 10.2 (floating holidays) instead of 10.1 (public holidays), because both titles contain "holidays" and score almost equally.
+- "What is the WFH limit?" returns section 5.3 (home internet allowance) instead of 5.1 (hybrid work), because a title match carries a lot of weight.
+- The abstention threshold is a trade-off: a higher value gives fewer wrong answers but more unnecessary "Please ask HR"; a lower value does the opposite.
+- Retrieval is custom keyword scoring, not true BM25 or embeddings. It does not understand meaning, only word overlap.
+- Appendix A (superseded policies) is deliberately ignored.
+- I did not use the LLM in `llm.py`; answers are quoted directly from the handbook.
+
+## How I used AI
+
+Main tool: ChatGPT. I also used Claude for part of the work.
+
+- ChatGPT helped me understand the assignment, discuss retrieval and safety design choices, and draft and review the Python implementation, the README and RESEARCH.md, and suggest extra tests.
+- Claude helped me review my tests, find weaknesses in reworded questions, and suggest the stemming and rare-word (IDF) check.
+- I generated my own handbook, ran every test locally, tried reworded questions by hand, compared the abstention thresholds 0.5, 0.3 and 0.4 using my own test results, edited the code in VS Code, and uploaded everything to GitHub.
+- Not everything worked the first time: the rare-word check at 0.5 broke a sample test, so I chose the threshold from test results rather than trusting the suggestion.
+- I am responsible for understanding and explaining the submitted code.
+
+
+
+
+
