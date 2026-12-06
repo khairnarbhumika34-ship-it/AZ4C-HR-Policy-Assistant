@@ -51,10 +51,6 @@ abstention separately, and improve table-aware extraction and conflict handling 
 policies. I would also compare this baseline against BM25 and a hybrid lexical/vector retriever on the same
 labelled question set, recording measured results before choosing a more complex approach.
 
-### AI-use note
-
-
-
 ## How I tested
 
 - Ran the 8 sample questions from `sample_qa.json` against handbooks generated for three different emails (my own and two others). All 8 passed each time, so the code is not tuned to one handbook.
