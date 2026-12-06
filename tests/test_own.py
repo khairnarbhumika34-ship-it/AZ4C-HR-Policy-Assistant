@@ -24,6 +24,7 @@ CASES = [
 @pytest.mark.parametrize("question, section, fact", CASES)
 def test_handbook_facts(question, section, fact):
     result = answer(question)
+    assert result["section"] is not None, f"abstained on: {question}"
     assert result["section"].startswith(section)
     assert fact.lower() in result["answer"].lower()
 
