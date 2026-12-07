@@ -6,13 +6,17 @@ Answers employee questions only from the company handbook, cites the section it 
 
 ### How to run
 
-Use Python 3.10 or newer. From the repository root, generate your own assessment data using the email address
-that received the AZ4C invitation, then install the dependencies and run the tests:
+Use Python 3.10 or newer. The handbook data is not included in this repository. Copy `data/generate.py` from the AZ4C starter pack into `data/`, then generate the data with the email address that received the invitation, install the dependencies and run the tests:
 
 ```bash
 python data/generate.py --me your.email@example.com
 python -m pip install -r requirements.txt
 python -m pytest -q
+```
+
+If the handbook is somewhere else, set the `HANDBOOK_PATH` environment variable to its location.
+
+If the handbook is somewhere else, set the `HANDBOOK_PATH` environment variable to its location.st -q
 ```
 
 To try the assistant interactively:
