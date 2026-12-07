@@ -24,8 +24,6 @@ python -c "from assistant.qa import answer; print(answer('How many earned leaves
 
 Do not commit `data/handbook.md`, `data/sample_qa.json`, API keys, or other generated/private assessment data.
 
-The `.gitignore` file excludes the generated data directory contents.
-
 ### Design and implementation
 
 The assistant uses a lightweight, no-hosted-model retrieval approach. It reads the handbook through
