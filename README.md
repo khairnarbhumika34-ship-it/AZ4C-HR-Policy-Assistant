@@ -16,9 +16,6 @@ python -m pytest -q
 
 If the handbook is somewhere else, set the `HANDBOOK_PATH` environment variable to its location.
 
-If the handbook is somewhere else, set the `HANDBOOK_PATH` environment variable to its location.st -q
-```
-
 To try the assistant interactively:
 
 ```bash
@@ -26,6 +23,7 @@ python -c "from assistant.qa import answer; print(answer('How many earned leaves
 ```
 
 Do not commit `data/handbook.md`, `data/sample_qa.json`, API keys, or other generated/private assessment data.
+
 The `.gitignore` file excludes the generated data directory contents.
 
 ### Design and implementation
